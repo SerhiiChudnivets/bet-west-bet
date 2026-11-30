@@ -1,5 +1,7 @@
 import React, { useState, useEffect } from 'react'
 import Head from 'next/head'
+import { renderSeoMarkup } from '../templates/seoMarkup'
+import { getImageSize, ImageSize } from '../templates/imageSize'
 import {array} from "prop-types";
 
 interface MediaFile {
@@ -445,14 +447,23 @@ const styles = `
   }
   
  .slot-background {
-    background: #00000070;
+    width: 100%;
+    height: 100%;
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
     padding: 1rem;
     gap: 1rem;
-    border-radius: 1rem;
+    text-align: center;
+}
+
+  .slot-play-btn {
+    background: transparent;
+    box-shadow: none;
+    font-size: 2.5rem;
+    line-height: 1;
+    padding: 0;
 }
 
   .section-title {
@@ -517,6 +528,7 @@ const styles = `
   }
 
   .slot-image {
+    display: block;
     width: 100%;
     aspect-ratio: 1;
     object-fit: cover;
@@ -525,7 +537,7 @@ const styles = `
   .slot-overlay {
     position: absolute;
     inset: 0;
-    background: hsla(var(--background), 0.8);
+    background: rgba(0, 0, 0, 0.7);
     opacity: 0;
     transition: opacity 0.3s;
     display: flex;
@@ -540,7 +552,7 @@ const styles = `
   }
 
   .slot-name {
-    color: var(--primary);
+    color: #fff;
     font-weight: 700;
     font-size: 1.125rem;
   }
@@ -1198,7 +1210,13 @@ const styles = `
     }
   }
 `;
-export default function TupchiyTemplate() {
+export async function getStaticProps() {
+  const data = require('../data.json')
+  const logoSize = await getImageSize(data.logo, data)
+  return { props: { logoSize } }
+}
+
+export default function TupchiyTemplate({ logoSize = null }: { logoSize?: ImageSize | null }) {
   const data: CasinoData = require('../data.json')
   const htmlHeadContent = data.html_head || data.htmlHead || '';
   const extractMetaDescription = (html: string): string => {
@@ -1469,6 +1487,17 @@ export default function TupchiyTemplate() {
 
         {/* Вставка всіх тегів з html_head */}
         {htmlHeadContent && renderHeadTags(htmlHeadContent)}
+        {renderSeoMarkup({
+          data,
+          isHomepage: true,
+          title: pageSeoTitle || data.site_name || data.name,
+          description: metaDescription,
+          h1: heroTitle,
+          logoSize,
+          lang: data.language_code,
+          image: data.main_background_img || data.heroImage || data.hero_image,
+          htmlHead: htmlHeadContent,
+        })}
       </Head>
 
 
@@ -1650,8 +1679,8 @@ export default function TupchiyTemplate() {
                             <div className="slot-overlay">
                               <div className="slot-background">
                                 <span className="slot-name">{slotName}</span>
-                                <button className="btn btn-primary" onClick={() => slot.link && (window.location.href = slot.link)}>
-                                  Play
+                                <button className="btn btn-primary slot-play-btn" aria-label="Play" onClick={() => slot.link && (window.location.href = slot.link)}>
+                                  ▶️
                                 </button>
                               </div>
                             </div>
